@@ -29,6 +29,3 @@ A complete system for students to write, save and manage their research work.
 
 ## 👨‍💻 Made By
 GM
-
-## 👨‍💻 Made By
-George
