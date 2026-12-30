@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Writing and Research System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #eef2f7;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .top {
+            background: #1a73e8;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px #ccc;
+            text-align: left;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 95%;
+            padding: 11px;
+            margin: 8px 0;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 11px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            margin: 5px;
+        }
+
+        .add {
+            background-color: #1a73e8;
+        }
+
+        .search {
+            background-color: #00897b;
+        }
+
+        .show {
+            background-color: #6a1b9a;
+        }
+
+        .clear {
+            background-color: #e53935;
+        }
+
+        .delete {
+            background-color: #e53935;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-left: 5px solid #1a73e8;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 10px;
+        }
+
+        #output {
+            margin-top: 15px;
+        }
+
+        .grade {
+            font-weight: bold;
+            color: #1a73e8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="top">
+            <h1>Student Writing and Research System</h1>
+            <p>Manage Students, Writing Topics and Research Notes</p>
+            <h3 id="totalStudents">Total Students: 0</h3>
+        </div>
+
+        <div class="box">
+            <h2>Add New Student</h2>
+            <input type="text" id="studentName" placeholder="Enter Student Name">
+            <input type="text" id="studentClass" placeholder="Enter Class">
+            <input type="text" id="researchTopic" placeholder="Enter Research Topic">
+            <input type="number" id="studentMarks" placeholder="Enter Marks (0 - 100)">
+            <textarea id="researchNote" placeholder="Write Research Note Here..."></textarea>
+            <br>
+            <button class="add" onclick="addStudent()">Add Student</button>
+            <button class="clear" onclick="clearForm()">Clear Form</button>
+        </div>
+
+        <div class="box">
+            <h2>Search Student</h2>
+            <input type="text" id="searchName" placeholder="Enter Name to Search">
+            <br>
+            <button class="search" onclick="searchStudent()">Search</button>
+            <button class="show" onclick="showAllStudents()">Show All Students</button>
+        </div>
+
+        <div class="box">
+            <h2>Student Records</h2>
+            <div id="output">
+                <p>No Records Yet. Please Add a Student.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var studentNames = [];
+        var studentClasses = [];
+        var researchTopics = [];
+        var studentMarksList = [];
+        var researchNotes = [];
+
+        function addStudent() {
+            var name = document.getElementById("studentName").value;
+            var studentClass = document.getElementById("studentClass").value;
+            var topic = document.getElementById("researchTopic").value;
+            var marks = document.getElementById("studentMarks").value;
+            var note = document.getElementById("researchNote").value;
+
+            if (name === "" || studentClass === "" || topic === "" || marks === "" || note === "") {
+                alert("Please Fill All Fields!");
+                return;
+            }
+
+            if (marks < 0 || marks > 100) {
+                alert("Marks Must Be Between 0 and 100!");
+                return;
+            }
+
+            studentNames.push(name);
+            studentClasses.push(studentClass);
+            researchTopics.push(topic);
+            studentMarksList.push(Number(marks));
+            researchNotes.push(note);
+
+            alert("Student Added Successfully! Welcome " + name);
+
+            updateTotal();
+            showAllStudents();
+            clearForm();
+        }
+
+        function getGrade(marks) {
+            var grade = "";
+            if (marks >= 90) {
+                grade = "A+";
+            } else if (marks >= 80) {
+                grade = "A";
+            } else if (marks >= 70) {
+                grade = "B";
+            } else if (marks >= 60) {
+                grade = "C";
+            } else if (marks >= 50) {
+                grade = "D";
+            } else {
+                grade = "Fail";
+            }
+            return grade;
+        }
+
+        function showAllStudents() {
+            var output = document.getElementById("output");
+            output.innerHTML = "";
+
+            if (studentNames.length === 0) {
+                output.innerHTML = "<p>No Records Yet. Please Add a Student.</p>";
+                return;
+            }
+
+            for (var i = 0; i < studentNames.length; i++) {
+                var grade = getGrade(studentMarksList[i]);
+                var status = "";
+                if (grade === "Fail") {
+                    status = "Not Passed";
+                } else {
+                    status = "Passed";
+                }
+
+                output.innerHTML += '<div class="card">' +
+                    "<h3>" + studentNames[i] + " - Class: " + studentClasses[i] + "</h3>" +
+                    "<p><b>Research Topic:</b> " + researchTopics[i] + "</p>" +
+                    "<p><b>Research Note:</b> " + researchNotes[i] + "</p>" +
+                    "<p><b>Marks:</b> " + studentMarksList[i] + " | <span class='grade'>Grade: " + grade + "</span> | Status: " + status + "</p>" +
+                    '<button class="delete" onclick="deleteStudent(' + i + ')">Delete</button>' +
+                    "</div>";
+            }
+        }
+
+        function searchStudent() {
+            var searchValue = document.getElementById("searchName").value;
+            var output = document.getElementById("output");
+            var found = false;
+            output.innerHTML = "";
+
+            if (searchValue === "") {
+                alert("Please Enter a Name to Search!");
+                return;
+            }
+
+            for (var i = 0; i < studentNames.length; i++) {
+                if (studentNames[i].toLowerCase() === searchValue.toLowerCase()) {
+                    found = true;
+                    var grade = getGrade(studentMarksList[i]);
+                    output.innerHTML = '<div class="card">' +
+                        "<h3>Search Result Found</h3>" +
+                        "<h3>" + studentNames[i] + " - Class: " + studentClasses[i] + "</h3>" +
+                        "<p><b>Research Topic:</b> " + researchTopics[i] + "</p>" +
+                        "<p><b>Research Note:</b> " + researchNotes[i] + "</p>" +
+                        "<p><b>Marks:</b> " + studentMarksList[i] + " | <span class='grade'>Grade: " + grade + "</span></p>" +
+                        "</div>";
+                    break;
+                }
+            }
+
+            if (found === false) {
+                output.innerHTML = "<p>Student Not Found!</p>";
+            }
+        }
+
+        function deleteStudent(index) {
+            studentNames.splice(index, 1);
+            studentClasses.splice(index, 1);
+            researchTopics.splice(index, 1);
+            studentMarksList.splice(index, 1);
+            researchNotes.splice(index, 1);
+            alert("Student Deleted Successfully!");
+            updateTotal();
+            showAllStudents();
+        }
+
+        function updateTotal() {
+            document.getElementById("totalStudents").innerHTML = "Total Students: " + studentNames.length;
+        }
+
+        function clearForm() {
+            document.getElementById("studentName").value = "";
+            document.getElementById("studentClass").value = "";
+            document.getElementById("researchTopic").value = "";
+            document.getElementById("studentMarks").value = "";
+            document.getElementById("researchNote").value = "";
+        }
+
+        alert("Welcome to Student Writing and Research System!");
+    </script>
+
+</body>
+
+</html>
